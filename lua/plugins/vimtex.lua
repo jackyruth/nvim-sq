@@ -11,5 +11,19 @@ return {
       if vim.fn.executable("sioyek") == 0 and vim.fn.executable(mac_sioyek) == 1 then
          vim.g.vimtex_view_sioyek_exe = mac_sioyek
       end
+      -- Reverse search walks vimtex's list of nvim sockets and silently stops
+      -- at the first dead one, so on exit drop this instance and dead sockets
+      vim.api.nvim_create_autocmd("VimLeavePre", {
+         callback = function()
+            local ok, log = pcall(vim.fn["vimtex#cache#path"], "nvim_servernames.log")
+            if not ok or vim.fn.filereadable(log) == 0 then
+               return
+            end
+            local live = vim.tbl_filter(function(server)
+               return server ~= vim.v.servername and vim.uv.fs_stat(server) ~= nil
+            end, vim.fn.readfile(log))
+            vim.fn.writefile(live, log)
+         end,
+      })
    end,
 }
