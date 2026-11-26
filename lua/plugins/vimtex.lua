@@ -6,6 +6,8 @@ return {
    -- https://github.com/lervag/vimtex?tab=readme-ov-file#installation
    init = function()
       vim.g.vimtex_view_method = "sioyek"
+      -- Open the quickfix window only on compile errors, not on warnings
+      vim.g.vimtex_quickfix_open_on_warning = 0
       -- The macOS app does not put sioyek on PATH
       local mac_sioyek = "/Applications/sioyek.app/Contents/MacOS/sioyek"
       if vim.fn.executable("sioyek") == 0 and vim.fn.executable(mac_sioyek) == 1 then
